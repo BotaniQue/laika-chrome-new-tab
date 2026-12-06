@@ -471,6 +471,36 @@ function renderDetail(box, task, it) {
     empty.textContent = 'Описания нет';
     box.append(empty);
   }
+
+  box.append(copyPromptButton(String(it?.title ?? task.title), it?.id ?? task.id));
+}
+
+// Тот же промпт, что копирует Лайка: взять задачу в работу через MCP-сервер Laika.
+function taskPrompt(title, id) {
+  return `Возьми в работу задачу Laika «${title}».\n`
+    + `Прочитай её через get_task("${id}") в MCP-сервере Laika. Если что-то неясно — сначала задай уточняющие вопросы, потом начинай.\n`
+    + 'В начале поставь статус «в работе» (update_task), в конце закрой задачу через complete_task с коротким итогом.';
+}
+
+function copyPromptButton(title, id) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn ghost copy-prompt';
+  const label = 'Скопировать промпт';
+  btn.textContent = label;
+  btn.title = 'Промпт для агента: взять задачу в работу';
+  let timer = 0;
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(taskPrompt(title, id));
+      btn.textContent = 'Скопировано ✓';
+    } catch {
+      btn.textContent = 'Не удалось скопировать';
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => { btn.textContent = label; }, 1600);
+  });
+  return btn;
 }
 
 // FLIP: элемент визуально стартует со старого места и плавно едет на новое.

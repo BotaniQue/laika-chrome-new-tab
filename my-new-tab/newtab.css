@@ -287,6 +287,7 @@ body.tasks-left .tasks { right: auto; left: 28px; }
   overflow-wrap: anywhere;
 }
 .detail-text a { color: var(--accent); }
+.copy-prompt { margin-top: 18px; padding: 8px 14px; font-size: 13px; }
 
 /* ---------- Markdown в описании ---------- */
 .md { font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
