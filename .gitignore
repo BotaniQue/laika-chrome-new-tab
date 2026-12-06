@@ -1,0 +1,14 @@
+# Архивы сборок
+*.zip
+*.crx
+*.pem
+
+# Системный мусор
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Локальные настройки редакторов и инструментов
+.vscode/
+.idea/
+.claude/

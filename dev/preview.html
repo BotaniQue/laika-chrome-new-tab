@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <base href="/my-new-tab/">
+  <title>Preview</title>
+</head>
+<body>
+<!--
+  Тестовый стенд: открывает newtab.html как обычную страницу,
+  подменяет chrome.storage и ответы API Лайки вымышленными задачами.
+  Параметры: ?side=left  ?empty=1  ?error=401  ?slow=1
+-->
+<script>
+  const qs = new URLSearchParams(location.search);
+  const mem = {};
+  window.chrome = { storage: { local: {
+    async get(keys) {
+      const ks = typeof keys === 'string' ? [keys] : Array.isArray(keys) ? keys : Object.keys(keys || {});
+      const o = {};
+      for (const k of ks) if (k in mem && mem[k] != null) o[k] = structuredClone(mem[k]);
+      return o;
+    },
+    async set(obj) { Object.assign(mem, structuredClone(obj)); },
+  } } };
+  mem.settings = { laikaToken: 'test', bgSource: 'picsum', tasksSide: qs.get('side') || 'right' };
+
+  const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const long = [
+    '## Что нужно',
+    'Собрать **выручку** и *расходы* за ноябрь, сверить с ~~октябрём~~ прошлым годом.',
+    'Шаблон — [в документе](https://example.com/doc), данные в https://example.com/data.',
+    '',
+    '### Чек-лист',
+    '- [x] Выгрузить продажи',
+    '- [ ] Свести расходы',
+    '  - аренда',
+    '  - зарплаты',
+    '- [ ] Отправить `report.pdf` директору',
+    '',
+    '1. Первый шаг',
+    '2. Второй шаг',
+    '',
+    '> Важно: цифры по НДС уточнить у бухгалтера.',
+    '',
+    '| Статья | Сумма |',
+    '|:--|--:|',
+    '| Выручка | 1 200 000 |',
+    '| Расходы | 830 000 |',
+    '',
+    '```sql',
+    'select sum(amount) from sales',
+    "where month = '2026-11';",
+    '```',
+    '',
+    '---',
+    'HTML не исполняется: <b>не жирный</b> <img src=x onerror=alert(1)>, а \\*звёздочки\\* экранируются.',
+    '[опасная ссылка](javascript:alert(1)) остаётся текстом, а [ссылка со скобками](https://en.wikipedia.org/wiki/Laika_(dog)) работает.',
+    '',
+    ...Array.from({ length: 8 }, (_, i) => `Абзац ${i + 1} для проверки прокрутки. Lorem ipsum dolor sit amet, consectetur adipiscing elit.`),
+  ].join('\n');
+
+  const PROJECTS = [
+    { id: 1, slug: 'encare', name: 'Encare' },
+    { id: 2, slug: 'home', name: 'Дом' },
+    { id: 3, slug: 'laika', name: 'Laika' },
+  ];
+  const ITEMS = [
+    { id: 'a1', title: 'Позвонить в банк', status: 'in_progress', priority: 2, project_id: 1, due_date: day(1),
+      description: 'Уточнить про перевыпуск карты и лимиты.\nНомер отделения есть в заметках.' },
+    { id: 'a2', title: 'Подготовить отчёт за ноябрь', status: 'open', priority: 1, project_id: 1, due_date: day(-2),
+      description: long },
+    { id: 'a3', title: 'Купить молоко', status: 'open', priority: null, project_id: null,
+      description: '', capture: { text: 'Купить молоко и хлеб, если будет свежий' } },
+    { id: 'a4', title: 'Разобрать гараж', status: 'open', priority: 4, project_id: 2, planned_for: day(5), description: '' },
+    { id: 'a5', title: 'Обновить зависимости в репозитории виджета новой вкладки', status: 'open', priority: 3, project_id: 3,
+      type: 'idea', description: 'Идея: заодно посмотреть на Manifest V3 изменения.' },
+    { id: 'a6', title: 'Записаться к стоматологу', status: 'open', priority: 2, project_id: 2, due_date: day(3), description: 'Клиника на Ленина.' },
+    { id: 'a7', title: 'Ответить на письмо подрядчика', status: 'open', priority: null, project_id: 1, description: 'Про сроки.' },
+  ];
+
+  const realFetch = window.fetch.bind(window);
+  const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  window.fetch = async (input, opts) => {
+    const u = new URL(input instanceof Request ? input.url : String(input), location.href);
+    if (u.host !== 'laika.today') return realFetch(input, opts);
+    await new Promise((r) => setTimeout(r, qs.has('slow') ? 1500 : 250));
+    if (qs.get('error')) return json({ message: 'Токен не подошёл: возможно, его отозвали.' }, Number(qs.get('error')));
+    const path = u.pathname.replace('/api/v1', '');
+    if (path === '/projects') return json({ data: PROJECTS });
+    if (path === '/items') {
+      const list = qs.has('empty') ? [] : ITEMS.map(({ description, capture, ...rest }) => rest);
+      return json({ data: list, meta: { limit: 100, has_more: false } });
+    }
+    const m = path.match(/^\/items\/(.+)$/);
+    if (m) {
+      const it = ITEMS.find((x) => x.id === decodeURIComponent(m[1]));
+      return it ? json({ data: it }) : json({ message: 'Нет такой задачи' }, 404);
+    }
+    return json({ message: 'Нет такого адреса' }, 404);
+  };
+
+  (async () => {
+    const html = await (await realFetch('newtab.html')).text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    for (const l of doc.head.querySelectorAll('link')) document.head.append(l.cloneNode());
+    const scripts = [...doc.body.querySelectorAll('script')].map((s) => s.getAttribute('src'));
+    doc.body.querySelectorAll('script').forEach((s) => s.remove());
+    document.body.insertAdjacentHTML('beforeend', doc.body.innerHTML);
+    for (const src of scripts) {
+      const s = document.createElement('script');
+      s.src = `${src}?${Date.now()}`;
+      s.async = false; // сохраняем порядок
+      document.body.append(s);
+    }
+  })();
+</script>
+</body>
+</html>

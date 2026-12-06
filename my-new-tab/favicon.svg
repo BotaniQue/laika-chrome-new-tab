@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <clipPath id="page"><path d="M7.5 2h12.2l6.3 6.3V28.5A1.5 1.5 0 0 1 24.5 30h-17A1.5 1.5 0 0 1 6 28.5v-25A1.5 1.5 0 0 1 7.5 2z"/></clipPath>
+  </defs>
+  <!-- страничка, залитая «северным сиянием» Лайки -->
+  <image x="-4" y="0" width="34" height="34" preserveAspectRatio="xMidYMid slice" clip-path="url(#page)" href="data:image/webp;base64,UklGRpACAABXRUJQVlA4IIQCAADQDwCdASpAAEAAPl0kjkWjoiGd/AYAOAXEtABTo3aA2+M80Cud1CNhCpwszz/1qMRsQvbHT9qKvJhcqYeOgoFtzKrSswQNTW1xaJqynsGNCy1JYPZIbSeDxxItK+l5gsN6Ootk2W6Q65DH4I3YOBpyoGR4505vggMI/HFQNcvyf0FUjW/+pMAA/v3dkP9ho3m4na1TwnVfcOyQfMwE3X8KCmel/3ZNG8/FPqJCvJbBkXTE/Ei913aD8TqAVO9obncGZVnw6Fw3RKe4bQqVivGVsMNlLYBIdZOU1O+wbujMGzDxk/Jn8j0TXbAWbiAqX1J+0sOTgGqhXK3NFQY6kAOMXtWKzAgQl1K9NGff1yIz73sn1LvVhpa+1IMGXOc5XCmHq4FAZ7DofT/viBkjAfgaHEp3VEol/91QGtYLHvPK40C1vA2Z9OiNiJgw6RD9UEU1r3xP4zRBD0I7p6uDTZj+f14fgPEPdtXfk7p3BhlUujSeuakiWRpPbtbeDBPOPyE7qPEQWsqG7Un523qNY362ae2QXY5Pa4ASzM70zMZlyzcoHFp2N4TpXjukIrRFSd3k3XuXJl60UlZXoM8380Kg4i0F8bX4ita7oOjV0Bg+NpSxd1uJlVgaKTT4NKN5qYwGN5LYapIa5/V+8yv2hqUlt7DGIzRVYS5hNifhvKT6eFXVreXzAidLoxLdhej25LTtVTfjUhRG87okq6lzVMheLb7omaG6axot99kRz4jyELJiHm/8AHcPY91kY3c2W+QICeoIth4K1RWKV5tSLpRwm9LxPRgO4fHFQyvufpdGPQKyEqY6F1+V9CFGkdw9RliFOW9KCCULAExEqNkIoMH6x8AAAA=="/>
+  <!-- загнутый уголок -->
+  <path d="M19.7 2v4.8A1.5 1.5 0 0 0 21.2 8.3H26z" fill="#fff" fill-opacity=".55"/>
+  <!-- тонкий контур, чтобы читалось на светлой панели вкладок -->
+  <path d="M7.5 2h12.2l6.3 6.3V28.5A1.5 1.5 0 0 1 24.5 30h-17A1.5 1.5 0 0 1 6 28.5v-25A1.5 1.5 0 0 1 7.5 2z" fill="none" stroke="#0E0F11" stroke-opacity=".35" stroke-width=".7"/>
+</svg>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Новая вкладка</title>
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+  <div id="bg-a" class="bg"></div>
+  <div id="bg-b" class="bg"></div>
+  <div class="shade"></div>
+
+  <main class="center">
+    <div id="clock" class="clock">--:--</div>
+    <div id="date" class="date"></div>
+  </main>
+
+  <aside id="tasks" class="panel tasks">
+    <button id="tasks-expand" class="tasks-pill" type="button" title="Показать задачи">
+      <span class="pill-title">Задачи</span><span id="tasks-count" class="pill-count"></span>
+    </button>
+    <header>
+      <h2 id="tasks-title">Задачи</h2>
+      <button id="tasks-back" class="back" type="button">← Назад</button>
+      <div class="tasks-tools">
+        <button id="tasks-refresh" class="icon" type="button" title="Обновить задачи">↻</button>
+        <button id="tasks-collapse" class="icon" type="button" title="Скрыть">−</button>
+      </div>
+    </header>
+    <ul id="tasks-list"></ul>
+    <div id="task-detail" class="task-detail"></div>
+    <div id="tasks-status" class="muted"></div>
+  </aside>
+
+  <footer class="bar">
+    <a id="credit" class="credit" target="_blank" rel="noreferrer"></a>
+    <div class="actions">
+      <button id="next-bg" class="icon" title="Другой фон">⟳</button>
+      <button id="open-settings" class="icon" title="Настройки">⚙</button>
+    </div>
+  </footer>
+
+  <section id="settings" class="panel settings" hidden>
+    <header>
+      <h2>Настройки</h2>
+      <button id="close-settings" class="icon" title="Закрыть">✕</button>
+    </header>
+
+    <form id="settings-form">
+      <h3>Фон</h3>
+      <label>Источник
+        <select name="bgSource">
+          <option value="bing">Bing — картинки дня (без ключа)</option>
+          <option value="picsum">Picsum — случайные фото (без ключа)</option>
+          <option value="unsplash">Unsplash — по теме (нужен ключ)</option>
+        </select>
+      </label>
+      <label>Когда менять
+        <select name="bgMode">
+          <option value="daily">Раз в день (и по кнопке ⟳)</option>
+          <option value="tab">На каждой новой вкладке</option>
+        </select>
+      </label>
+      <div class="unsplash-only">
+        <label>Unsplash Access Key
+          <input name="unsplashKey" type="password" autocomplete="off" placeholder="unsplash.com/developers">
+        </label>
+        <label>Тема (англ.)
+          <input name="unsplashQuery" placeholder="nature landscape">
+        </label>
+      </div>
+
+      <h3>Часы</h3>
+      <label class="row"><input name="showSeconds" type="checkbox"> Показывать секунды</label>
+
+      <h3>Лайка</h3>
+      <label>Токен API
+        <input name="laikaToken" type="password" autocomplete="off" placeholder="13|…">
+      </label>
+      <div class="muted">Токен с правом «Чтение задач»: laika.today → Настройки → Подключения.</div>
+      <button type="button" id="discover" class="btn ghost">Проверить подключение</button>
+      <div id="discover-out" class="discover-out"></div>
+      <label>Проект (необязательно)
+        <input name="laikaProject" list="project-names" placeholder="slug или номер; пусто — все">
+        <datalist id="project-names"></datalist>
+      </label>
+      <label>Где панель задач
+        <select name="tasksSide">
+          <option value="right">Справа</option>
+          <option value="left">Слева</option>
+          <option value="hidden">Не показывать</option>
+        </select>
+      </label>
+      <label>Какие задачи показывать
+        <select name="laikaStatus">
+          <option value="open,in_progress">Открытые и в работе</option>
+          <option value="open">Только открытые</option>
+          <option value="in_progress">Только в работе</option>
+          <option value="all">Все, включая выполненные</option>
+        </select>
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn">Сохранить</button>
+      </div>
+    </form>
+  </section>
+
+  <script src="markdown.js"></script>
+  <script src="newtab.js"></script>
+</body>
+</html>
