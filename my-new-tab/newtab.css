@@ -352,6 +352,57 @@ body.tasks-left .tasks { right: auto; left: 28px; }
 .md th { background: rgba(255, 255, 255, 0.06); font-weight: 600; }
 .task-detail .err { color: var(--danger); font-size: 13px; }
 
+/* ---------- часто посещаемые сайты ---------- */
+.top-sites {
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+}
+.top-sites:empty { display: none; }
+.site {
+  width: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 2px;
+  border-radius: 14px;
+  color: var(--text);
+  text-decoration: none;
+  outline: none;
+  transition: background 150ms ease;
+}
+.site-icon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  transition: transform 150ms ease, background 150ms ease;
+}
+.site-icon img { width: 26px; height: 26px; }
+.site-letter { font-size: 22px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+.site-title {
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 1.2;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.site:hover .site-icon,
+.site:focus-visible .site-icon { background: rgba(255, 255, 255, 0.2); transform: translateY(-2px); }
+.site:focus-visible { background: rgba(255, 255, 255, 0.08); }
+
 /* ---------- bottom bar ---------- */
 .bar {
   position: fixed;
@@ -473,8 +524,15 @@ button.icon.spin { animation: spin 900ms linear infinite; }
 .discover-out .tool span { display: block; color: var(--muted); margin-top: 2px; }
 .discover-out .err { color: var(--danger); }
 
+/* На неширокой ширине панель задач доходит до ряда ярлыков по горизонтали — не даём ей опуститься до него */
+@media (min-width: 901px) and (max-width: 1260px) {
+  body.has-sites .tasks { max-height: min(72vh, calc(100vh - 340px)); }
+}
+
 @media (max-width: 900px) {
   .tasks, body.tasks-left .tasks { top: auto; bottom: 70px; transform: none; right: 16px; left: 16px; width: auto; max-height: 34vh; }
   .tasks.collapsed { left: auto; }
   body.tasks-left .tasks.collapsed { right: auto; }
+  body.has-sites .tasks { bottom: 170px; max-height: min(34vh, calc(100vh - 360px)); }
+  .top-sites { gap: 6px; }
 }

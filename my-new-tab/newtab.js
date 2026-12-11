@@ -8,6 +8,7 @@ const DEFAULTS = {
   unsplashKey: '',
   unsplashQuery: 'nature landscape',
   showSeconds: false,
+  showTopSites: true,
   laikaToken: '',
   laikaProject: '',
   laikaStatus: 'open,in_progress',
@@ -787,12 +788,68 @@ async function saveSettings(ev) {
   closeSettings();
 
   if (prev.bgSource !== next.bgSource || prev.unsplashQuery !== next.unsplashQuery) pickNewBackground();
+  if (prev.showTopSites !== next.showTopSites) renderTopSites();
   if (['laikaToken', 'laikaProject', 'laikaStatus'].some((k) => prev[k] !== next[k])) {
     await store.set({ tasksCache: null });
     loadTasks();
   } else if (prev.tasksSide === 'hidden' && next.tasksSide !== 'hidden') {
     showTasks(); // панель снова включили
   }
+}
+
+/* =========================================================
+   Часто посещаемые сайты (как на стандартной новой вкладке)
+   ========================================================= */
+const TOP_SITES_COUNT = 5;
+
+// Иконка сайта из кэша самого Chrome (разрешение "favicon"), без запросов наружу.
+function faviconUrl(pageUrl) {
+  const u = new URL(chrome.runtime.getURL('/_favicon/'));
+  u.searchParams.set('pageUrl', pageUrl);
+  u.searchParams.set('size', '64');
+  return u.toString();
+}
+
+function siteTile(site) {
+  let host = '';
+  try { host = new URL(site.url).hostname.replace(/^www\./, ''); } catch (_) { /* оставим пустым */ }
+  const title = (site.title || '').trim() || host || site.url;
+
+  const a = document.createElement('a');
+  a.className = 'site';
+  a.href = site.url;
+  a.title = `${title}\n${site.url}`;
+
+  const icon = document.createElement('span');
+  icon.className = 'site-icon';
+  const img = document.createElement('img');
+  img.alt = '';
+  img.src = faviconUrl(site.url);
+  img.addEventListener('error', () => {
+    const letter = document.createElement('span');
+    letter.className = 'site-letter';
+    letter.textContent = (host || title).charAt(0);
+    img.replaceWith(letter);
+  }, { once: true });
+  icon.append(img);
+
+  const label = document.createElement('span');
+  label.className = 'site-title';
+  label.textContent = title;
+
+  a.append(icon, label);
+  return a;
+}
+
+async function renderTopSites() {
+  const box = $('top-sites');
+  let sites = [];
+  if (settings.showTopSites && chrome.topSites) {
+    try { sites = await chrome.topSites.get(); } catch (_) { /* нет разрешения — просто не показываем */ }
+  }
+  sites = sites.filter((s) => /^https?:/i.test(s.url)).slice(0, TOP_SITES_COUNT);
+  box.replaceChildren(...sites.map(siteTile));
+  document.body.classList.toggle('has-sites', sites.length > 0);
 }
 
 /* =========================================================
@@ -821,6 +878,7 @@ async function boot() {
   tick();
   initBackground();
   initTasks();
+  renderTopSites();
 
   $('next-bg').addEventListener('click', pickNewBackground);
   $('tasks-refresh').addEventListener('click', loadTasks);

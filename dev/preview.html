@@ -23,6 +23,20 @@
     },
     async set(obj) { Object.assign(mem, structuredClone(obj)); },
   } } };
+  // Часто посещаемые: вымышленный список; иконки — иконка расширения (или 404 с ?nofav=1, чтобы увидеть буквы).
+  window.chrome.topSites = { async get() {
+    if (qs.has('nosites')) return [];
+    return [
+      { url: 'https://mail.google.com/mail/u/0/', title: 'Входящие — Почта' },
+      { url: 'https://github.com/BotaniQue', title: 'BotaniQue · GitHub' },
+      { url: 'https://laika.today/', title: 'Laika' },
+      { url: 'chrome://settings/', title: 'Настройки' },
+      { url: 'https://www.youtube.com/', title: '' },
+      { url: 'https://ru.wikipedia.org/wiki/Заглавная_страница', title: 'Википедия — свободная энциклопедия с очень длинным названием' },
+      { url: 'https://example.com/', title: 'Шестой сайт, не должен показаться' },
+    ];
+  } };
+  window.chrome.runtime = { getURL: (p) => (qs.has('nofav') ? `${location.origin}/nope${p}` : `${location.origin}/my-new-tab/icons/icon-48.png`) };
   mem.settings = { laikaToken: 'test', bgSource: 'picsum', tasksSide: qs.get('side') || 'right' };
 
   const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
